@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Produtos - Sistema Estoque</title>
+    <link rel="icon" href="../static/icon_tool.png">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout {
+            color: red;
+            text-decoration: none;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .form-section, .list-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-voltar {
+            background: #6c757d;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .btn-buscar {
+            background: #28a745;
+            margin-left: 10px;
+        }
+
+        .btn-limpar {
+            background: #ffc107;
+            color: black;
+            margin-left: 5px;
+        }
+
+        .btn-salvar {
+            background: #28a745;
+        }
+
+        .btn-cancelar {
+            background: #6c757d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f8f9fa;
+        }
+
+        .estoque-baixo {
+            color: red;
+            font-weight: bold;
+        }
+
+        .search-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-edit {
+            color: #007bff;
+        }
+
+        .btn-edit:hover {
+            background-color: #e6f2ff;
+        }
+
+        .btn-delete {
+            color: #dc3545;
+        }
+
+        .btn-delete:hover {
+            background-color: #ffe6e6;
+        }
+
+        /* Modal de Edição */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-title {
+            margin: 0;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #333;
+            background: #f5f5f5;
+            border-radius: 50%;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>📦 Cadastro de Produtos</h1>
+    <div>
+        <span>Olá, <strong>{{ user }}</strong></span> |
+        <a href="/logout" class="logout">Sair</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="form-section">
+        <h3>Cadastrar Novo Produto</h3>
+        <form method="POST" action="/adicionar_produto">
+            <div class="form-group">
+                <label for="nome">Nome do Produto:</label>
+                <input type="text" id="nome" name="nome_produto" required>
+            </div>
+
+            <div class="form-group">
+                <label for="categoria">Categoria:</label>
+                <select id="categoria" name="id_categoria" required>
+                    <option value="">Selecione uma categoria</option>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria[0] }}">{{ categoria[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="estoque">Quantidade Inicial:</label>
+                <input type="number" id="estoque" name="quantidade_estoque" value="0" min="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="minimo">Estoque Mínimo:</label>
+                <input type="number" id="minimo" name="quantidade_minima" value="0" min="0" required>
+            </div>
+
+            <div>
+                <a href="/home" class="btn btn-voltar">← Voltar</a>
+                <button type="submit" class="btn">Cadastrar Produto</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="list-section">
+        <h3>Produtos Cadastrados</h3>
+
+        <div class="search-section">
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nome do produto...">
+            <button type="button" class="btn btn-buscar" onclick="filtrarProdutos()">Buscar</button>
+            <button type="button" class="btn btn-limpar" onclick="limparBusca()">Limpar</button>
+        </div>
+
+        <table id="productsTable">
+            <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Estoque</th>
+                <th>Mínimo</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody id="productsBody">
+            {% for produto in produtos %}
+                <tr>
+                    <td>{{ produto[1] }}</td>
+                    <td>
+                        {% for categoria in categorias %}
+                            {% if categoria[0] == produto[2] %}
+                                {{ categoria[1] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td {% if produto[3] <= produto[4] %}class="estoque-baixo"{% endif %}>
+                        {{ produto[3] }}
+                    </td>
+                    <td>{{ produto[4] }}</td>
+                    <td>{{ produto[5] }}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-action btn-edit" onclick="editarProduto({{ produto[0] }})"
+                                    title="Editar produto">
+                                ✏️
+                            </button>
+                            <a href="/excluir_produto/{{ produto[0] }}">
+                                <button class="btn-action btn-delete" onclick="excluirProduto({{ produto[0] }})"
+                                        title="Excluir produto">
+                                    🗑️
+                                </button>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <div id="noResults" class="no-results" style="display: none;">
+            Nenhum produto encontrado com o termo pesquisado.
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Edição -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">✏️ Editar Produto</h3>
+            <button class="close-btn" onclick="fecharModal()">×</button>
+        </div>
+
+        <form id="editForm" method="POST" action="/editar_produto">
+            <input type="hidden" id="edit_id" name="id">
+
+            <div class="form-group">
+                <label for="edit_nome">Nome do Produto:</label>
+                <input type="text" id="edit_nome" name="nome_produto" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edit_categoria">Categoria:</label>
+                <select id="edit_categoria" name="id_categoria" required>
+                    <option value="">Selecione uma categoria</option>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria[0] }}">{{ categoria[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit_estoque">Quantidade em Estoque:</label>
+                    <input type="number" id="edit_estoque" name="quantidade_estoque" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_minimo">Estoque Mínimo:</label>
+                    <input type="number" id="edit_minimo" name="quantidade_minima" min="0" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="edit_status">Status do Produto:</label>
+                <select id="edit_status" name="status" required>
+                    <option value="Ativo">Ativo</option>
+                    <option value="Inativo">Inativo</option>
+                    <option value="Pausado">Pausado</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                <button type="submit" class="btn btn-salvar">Salvar Alterações</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Array para armazenar todos os produtos
+    let todosProdutos = [
+        {% for produto in produtos %}
+            {
+                id: {{ produto[0] }},
+                nome: "{{ produto[1] }}",
+                categoriaId: {{ produto[2] }},  // ID da categoria
+                categoriaNome: "{% for cat in categorias %}{% if cat[0] == produto[2] %}{{ cat[1] }}{% endif %}{% endfor %}",  // Nome da categoria
+                estoque: {{ produto[3] }},
+                minimo: {{ produto[4] }},
+                status: "{{ produto[5] }}"
+            },
+        {% endfor %}
+    ];
+
+    function filtrarProdutos() {
+        const termo = document.getElementById('searchInput').value.toLowerCase().trim();
+        const tbody = document.getElementById('productsBody');
+        const noResults = document.getElementById('noResults');
+
+        // Limpa a tabela
+        tbody.innerHTML = '';
+
+        if (termo === '') {
+            // Se não há termo, mostra todos os produtos
+            mostrarTodosProdutos();
+            noResults.style.display = 'none';
+            return;
+        }
+
+        // Filtra os produtos pelo NOME ou NOME DA CATEGORIA
+        const produtosFiltrados = todosProdutos.filter(produto =>
+            produto.nome.toLowerCase().includes(termo) ||
+            produto.categoriaNome.toLowerCase().includes(termo)
+        );
+
+        // Exibe os resultados
+        if (produtosFiltrados.length > 0) {
+            produtosFiltrados.forEach(produto => {
+                const tr = document.createElement('tr');
+
+                const estoqueClass = produto.estoque <= produto.minimo ? 'estoque-baixo' : '';
+
+                tr.innerHTML = `
+                    <td>${produto.nome}</td>
+                    <td>${produto.categoriaNome}</td>
+                    <td class="${estoqueClass}">${produto.estoque}</td>
+                    <td>${produto.minimo}</td>
+                    <td>${produto.status}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-action btn-edit" onclick="editarProduto(${produto.id})" title="Editar produto">
+                                ✏️
+                            </button>
+                            <button class="btn-action btn-delete" onclick="excluirProduto(${produto.id})" title="Excluir produto">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+            noResults.style.display = 'none';
+        } else {
+            noResults.style.display = 'block';
+        }
+    }
+
+    function mostrarTodosProdutos() {
+        const tbody = document.getElementById('productsBody');
+        tbody.innerHTML = '';
+
+        todosProdutos.forEach(produto => {
+            const tr = document.createElement('tr');
+
+            const estoqueClass = produto.estoque <= produto.minimo ? 'estoque-baixo' : '';
+
+            tr.innerHTML = `
+                <td>${produto.nome}</td>
+                <td>${produto.categoriaNome}</td>
+                <td class="${estoqueClass}">${produto.estoque}</td>
+                <td>${produto.minimo}</td>
+                <td>${produto.status}</td>
+                <td>
+                    <div class="actions">
+                        <button class="btn-action btn-edit" onclick="editarProduto(${produto.id})" title="Editar produto">
+                            ✏️
+                        </button>
+                        <button class="btn-action btn-delete" onclick="excluirProduto(${produto.id})" title="Excluir produto">
+                            🗑️
+                        </button>
+                    </div>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    function limparBusca() {
+        document.getElementById('searchInput').value = '';
+        mostrarTodosProdutos();
+        document.getElementById('noResults').style.display = 'none';
+    }
+
+    function editarProduto(id) {
+        // Encontra o produto pelo ID
+        const produto = todosProdutos.find(p => p.id === id);
+
+        if (produto) {
+            // Preenche o formulário com os dados do produto
+            document.getElementById('edit_id').value = produto.id;
+            document.getElementById('edit_nome').value = produto.nome;
+            document.getElementById('edit_estoque').value = produto.estoque;
+            document.getElementById('edit_minimo').value = produto.minimo;
+            document.getElementById('edit_status').value = produto.status;
+
+            // Define a categoria correta usando o ID
+            document.getElementById('edit_categoria').value = produto.categoriaId;
+
+            // Abre o modal
+            abrirModal();
+        } else {
+            alert('Produto não encontrado!');
+        }
+    }
+
+    function abrirModal() {
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function fecharModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+
+    // Fechar modal ao clicar fora dele
+    document.getElementById('editModal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            fecharModal();
+        }
+    });
+
+    // Busca ao pressionar Enter
+    document.getElementById('searchInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            filtrarProdutos();
+        }
+    });
+
+    // Para debug - verifique se os dados estão carregando
+    console.log('Produtos carregados:', todosProdutos);
+</script>
+</body>
+</html>

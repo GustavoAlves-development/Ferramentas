@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Estoque - Sistema Estoque</title>
+    <link rel="icon" href="../static/icon_tool.png">
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #f5f5f5;
+    }
+
+    .header {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logout {
+        color: #dc3545;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .logout:hover {
+        text-decoration: underline;
+    }
+
+    .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .products-section, .movement-section {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .movement-section {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    }
+
+    .btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .btn:hover {
+        background: #0056b3;
+        transform: translateY(-1px);
+    }
+
+    .btn-voltar {
+        background: #6c757d;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 10px;
+        width: auto;
+        padding: 10px 20px;
+    }
+
+    .btn-success {
+        background: #28a745;
+    }
+
+    .btn-success:hover {
+        background: #1e7e34;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+    }
+
+    .btn-danger:hover {
+        background: #c82333;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        background: white;
+    }
+
+    th, td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    th {
+        background: #f8f9fa;
+        font-weight: bold;
+        color: #495057;
+        border-top: 1px solid #dee2e6;
+    }
+
+    tr {
+        transition: background-color 0.2s ease;
+    }
+
+    tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .estoque-baixo {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .estoque-ok {
+        color: #28a745;
+    }
+
+    .product-selected {
+        background-color: #e3f2fd !important;
+        border-left: 4px solid #2196f3;
+    }
+
+    .movement-type {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .movement-btn {
+        padding: 15px;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        text-align: center;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        font-size: 16px;
+    }
+
+    .movement-btn:hover {
+        border-color: #007bff;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .movement-btn.selected {
+        border-color: #007bff;
+        background: #e3f2fd;
+        transform: translateY(-1px);
+    }
+
+    .movement-btn.entrada {
+        color: #28a745;
+        border-color: #28a745;
+    }
+
+    .movement-btn.entrada.selected {
+        background: #d4edda;
+        border-color: #28a745;
+    }
+
+    .movement-btn.saida {
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .movement-btn.saida.selected {
+        background: #f8d7da;
+        border-color: #dc3545;
+    }
+
+    .alert {
+        padding: 12px 15px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        display: none;
+        font-weight: bold;
+    }
+
+    .alert-warning {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+    }
+
+    .alert-danger {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+
+    .product-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        display: none;
+        border-left: 4px solid #007bff;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding: 5px 0;
+    }
+
+    .info-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .search-section {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .search-input {
+        flex: 1;
+    }
+
+    .search-input:focus {
+        border-color: #007bff;
+    }
+
+    .no-results {
+        text-align: center;
+        color: #6c757d;
+        padding: 40px 20px;
+        font-style: italic;
+        background: #f8f9fa;
+        border-radius: 4px;
+        margin: 10px 0;
+    }
+
+    .quantity-input {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .quantity-input input {
+        flex: 1;
+    }
+
+    .quantity-input span {
+        font-weight: bold;
+        color: #495057;
+        min-width: 80px;
+    }
+
+    /* Botões de ação */
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .form-actions .btn {
+        flex: 1;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+        .container {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .header {
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .movement-type {
+            grid-template-columns: 1fr;
+        }
+
+        .search-section {
+            flex-direction: column;
+        }
+
+        table {
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 8px;
+        }
+    }
+
+    /* Estados desabilitados */
+    .btn:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn:disabled:hover {
+        background: #6c757d;
+        transform: none;
+    }
+
+    /* Melhorias na tabela */
+    tbody tr {
+        cursor: pointer;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Scroll para tabelas muito longas */
+    .products-section {
+        max-height: 70vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .products-section table {
+        overflow-y: auto;
+        flex: 1;
+    }
+</style>
+</head>
+<body>
+<div class="header">
+    <h1>📊 Gestão de Estoque</h1>
+    <div>
+        <span>Olá, <strong>{{ user }}</strong></span> |
+        <a href="/logout" class="logout">Sair</a>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Lista de Produtos -->
+    <div class="products-section">
+        <h3>📦 Produtos em Estoque</h3>
+
+        <div class="search-section">
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar produto...">
+            <button type="button" class="btn" onclick="filtrarProdutos()">Buscar</button>
+        </div>
+
+        <div class="alert alert-warning" id="estoqueBaixoAlert">
+            ⚠️ Atenção: Produtos com estoque abaixo do mínimo!
+        </div>
+
+        <table id="productsTable">
+            <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Estoque</th>
+                <th>Mínimo</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody id="productsBody">
+            {% for produto in produtos %}
+                <tr onclick="selecionarProduto({{ produto[0] }})" id="produto-{{ produto[0] }}">
+                    <td>{{ produto[1] }}</td>
+                    <td>
+                        {% for categoria in categorias %}
+                            {% if categoria[0] == produto[2] %}
+                                {{ categoria[1] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td class="{% if produto[3] <= produto[4] %}estoque-baixo{% else %}estoque-ok{% endif %}">
+                        {{ produto[3] }}
+                    </td>
+                    <td>{{ produto[4] }}</td>
+                    <td>{{ produto[5] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <div id="noResults" class="no-results" style="display: none;">
+            Nenhum produto encontrado.
+        </div>
+    </div>
+
+    <!-- Movimentação de Estoque -->
+    <div class="movement-section">
+        <h3>🔄 Movimentação de Estoque</h3>
+
+        <div class="product-info" id="productInfo">
+            <div class="info-row">
+                <strong>Produto selecionado:</strong>
+                <span id="selectedProductName">-</span>
+            </div>
+            <div class="info-row">
+                <strong>Estoque atual:</strong>
+                <span id="selectedProductStock">-</span>
+            </div>
+            <div class="info-row">
+                <strong>Estoque mínimo:</strong>
+                <span id="selectedProductMin">-</span>
+            </div>
+        </div>
+
+        <div class="movement-type">
+            <div class="movement-btn entrada" onclick="selecionarTipoMovimento('entrada')">
+                📥 Entrada
+            </div>
+            <div class="movement-btn saida" onclick="selecionarTipoMovimento('saida')">
+                📤 Saída
+            </div>
+        </div>
+
+        <form id="movementForm" method="POST" action="/movimentar_estoque">
+            <input type="hidden" id="movement_product_id" name="product_id">
+            <input type="hidden" id="movement_type" name="movement_type">
+
+            <div class="form-group">
+                <label for="movement_quantity">Quantidade:</label>
+                <div class="quantity-input">
+                    <input type="number" id="movement_quantity" name="quantity" min="1" required>
+                    <span id="quantityType">unid.</span>
+                </div>
+            </div>
+
+            <div class="alert alert-danger" id="insufficientStockAlert">
+                ❌ Erro: Estoque insuficiente para esta saída!
+            </div>
+
+            <div class="alert alert-warning" id="lowStockWarning">
+                ⚠️ Atenção: Após esta movimentação, o estoque ficará abaixo do mínimo!
+            </div>
+
+            <div>
+                <a href="/home" class="btn btn-voltar">← Voltar</a>
+                <button type="submit" class="btn btn-success" id="submitBtn" disabled>
+                    Confirmar Movimentação
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Array para armazenar todos os produtos ordenados alfabeticamente
+    let todosProdutos = [
+        {% for produto in produtos %}
+            {
+                id: {{ produto[0] }},
+                nome: "{{ produto[1] | replace('"', '\\"') | safe }}",
+                categoriaId: {{ produto[2] }},
+                categoriaNome: "{% for cat in categorias %}{% if cat[0] == produto[2] %}{{ cat[1] | replace('"', '\\"') | safe }}{% endif %}{% endfor %}",
+                estoque: {{ produto[3] }},
+                minimo: {{ produto[4] }},
+                status: "{{ produto[5] | replace('"', '\\"') | safe }}"
+            },
+        {% endfor %}
+    ].sort((a, b) => a.nome.localeCompare(b.nome));
+
+    let produtoSelecionado = null;
+    let tipoMovimento = null;
+
+    // Inicializar ao carregar a página
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log('Produtos carregados:', todosProdutos); // Para debug
+        verificarEstoqueBaixo();
+        mostrarTodosProdutos();
+
+        // Adicionar event listeners
+        document.getElementById('movement_quantity').addEventListener('input', verificarAlertas);
+        document.getElementById('searchInput').addEventListener('input', filtrarProdutos);
+
+        // Form submission
+        document.getElementById('movementForm').addEventListener('submit', function (e) {
+            if (!validarFormulario()) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    function verificarEstoqueBaixo() {
+        const produtosBaixoEstoque = todosProdutos.filter(p => p.estoque <= p.minimo);
+        const alertElement = document.getElementById('estoqueBaixoAlert');
+        if (produtosBaixoEstoque.length > 0 && alertElement) {
+            alertElement.style.display = 'block';
+        }
+    }
+
+    function filtrarProdutos() {
+        const termo = document.getElementById('searchInput').value.toLowerCase().trim();
+        const tbody = document.getElementById('productsBody');
+        const noResults = document.getElementById('noResults');
+
+        if (!tbody) return;
+
+        tbody.innerHTML = '';
+
+        if (termo === '') {
+            mostrarTodosProdutos();
+            if (noResults) noResults.style.display = 'none';
+            return;
+        }
+
+        const produtosFiltrados = todosProdutos.filter(produto =>
+            produto.nome.toLowerCase().includes(termo) ||
+            produto.categoriaNome.toLowerCase().includes(termo)
+        );
+
+        if (produtosFiltrados.length > 0) {
+            produtosFiltrados.forEach(produto => {
+                const tr = criarLinhaProduto(produto);
+                tbody.appendChild(tr);
+            });
+            if (noResults) noResults.style.display = 'none';
+        } else {
+            if (noResults) noResults.style.display = 'block';
+        }
+    }
+
+    function mostrarTodosProdutos() {
+        const tbody = document.getElementById('productsBody');
+        if (!tbody) return;
+
+        tbody.innerHTML = '';
+
+        todosProdutos.forEach(produto => {
+            const tr = criarLinhaProduto(produto);
+            tbody.appendChild(tr);
+        });
+    }
+
+    function criarLinhaProduto(produto) {
+        const tr = document.createElement('tr');
+        tr.id = `produto-${produto.id}`;
+        tr.style.cursor = 'pointer';
+        tr.onclick = () => selecionarProduto(produto.id);
+
+        const estoqueClass = produto.estoque <= produto.minimo ? 'estoque-baixo' : 'estoque-ok';
+
+        tr.innerHTML = `
+            <td>${produto.nome}</td>
+            <td>${produto.categoriaNome}</td>
+            <td class="${estoqueClass}">${produto.estoque}</td>
+            <td>${produto.minimo}</td>
+            <td>${produto.status}</td>
+        `;
+
+        return tr;
+    }
+
+    function selecionarProduto(id) {
+        console.log('Selecionando produto:', id); // Para debug
+
+        // Remover seleção anterior
+        if (produtoSelecionado) {
+            const elementoAnterior = document.getElementById(`produto-${produtoSelecionado.id}`);
+            if (elementoAnterior) {
+                elementoAnterior.classList.remove('product-selected');
+            }
+        }
+
+        // Selecionar novo produto
+        produtoSelecionado = todosProdutos.find(p => p.id === id);
+
+        if (!produtoSelecionado) {
+            console.error('Produto não encontrado:', id);
+            return;
+        }
+
+        const elementoAtual = document.getElementById(`produto-${id}`);
+        if (elementoAtual) {
+            elementoAtual.classList.add('product-selected');
+        }
+
+        // Atualizar informações do produto
+        const productInfo = document.getElementById('productInfo');
+        const selectedProductName = document.getElementById('selectedProductName');
+        const selectedProductStock = document.getElementById('selectedProductStock');
+        const selectedProductMin = document.getElementById('selectedProductMin');
+
+        if (productInfo) productInfo.style.display = 'block';
+        if (selectedProductName) selectedProductName.textContent = produtoSelecionado.nome;
+        if (selectedProductStock) selectedProductStock.textContent = produtoSelecionado.estoque;
+        if (selectedProductMin) selectedProductMin.textContent = produtoSelecionado.minimo;
+
+        // Atualizar formulário
+        const movementProductId = document.getElementById('movement_product_id');
+        if (movementProductId) movementProductId.value = produtoSelecionado.id;
+
+        // Verificar se pode habilitar o botão
+        verificarHabilitacaoBotao();
+
+        // Limpar e verificar alertas
+        limparAlertas();
+        verificarAlertas();
+    }
+
+    function selecionarTipoMovimento(tipo) {
+        console.log('Selecionando tipo:', tipo); // Para debug
+
+        tipoMovimento = tipo;
+
+        // Atualizar UI dos botões
+        document.querySelectorAll('.movement-btn').forEach(btn => {
+            btn.classList.remove('selected');
+        });
+
+        const botaoSelecionado = document.querySelector(`.movement-btn.${tipo}`);
+        if (botaoSelecionado) {
+            botaoSelecionado.classList.add('selected');
+        }
+
+        // Atualizar texto da quantidade
+        const quantityType = document.getElementById('quantityType');
+        if (quantityType) {
+            quantityType.textContent = tipo === 'entrada' ? 'unid. (entrada)' : 'unid. (saída)';
+        }
+
+        // ATUALIZAR O CAMPO HIDDEN DO TIPO DE MOVIMENTAÇÃO
+        const movementTypeField = document.getElementById('movement_type');
+        if (movementTypeField) {
+            movementTypeField.value = tipo;
+        }
+
+        // Verificar se pode habilitar o botão
+        verificarHabilitacaoBotao();
+
+        // Verificar alertas
+        verificarAlertas();
+    }
+
+    function verificarHabilitacaoBotao() {
+        const btn = document.getElementById('submitBtn');
+        if (btn) {
+            btn.disabled = !(produtoSelecionado && tipoMovimento);
+        }
+    }
+
+    function limparAlertas() {
+        const insufficientAlert = document.getElementById('insufficientStockAlert');
+        const lowStockWarning = document.getElementById('lowStockWarning');
+
+        if (insufficientAlert) insufficientAlert.style.display = 'none';
+        if (lowStockWarning) lowStockWarning.style.display = 'none';
+    }
+
+    function verificarAlertas() {
+        const quantidadeInput = document.getElementById('movement_quantity');
+        const quantidade = quantidadeInput ? parseInt(quantidadeInput.value) || 0 : 0;
+        const insufficientAlert = document.getElementById('insufficientStockAlert');
+        const lowStockWarning = document.getElementById('lowStockWarning');
+
+        // Resetar alertas
+        limparAlertas();
+
+        if (!produtoSelecionado || !tipoMovimento || quantidade <= 0) return;
+
+        if (tipoMovimento === 'saida') {
+            const novoEstoque = produtoSelecionado.estoque - quantidade;
+
+            // Verificar estoque insuficiente
+            if (novoEstoque < 0) {
+                if (insufficientAlert) insufficientAlert.style.display = 'block';
+                return;
+            }
+
+            // Verificar estoque abaixo do mínimo
+            if (novoEstoque <= produtoSelecionado.minimo) {
+                if (lowStockWarning) lowStockWarning.style.display = 'block';
+            }
+        }
+    }
+
+    function validarFormulario() {
+        if (!produtoSelecionado) {
+            alert('Por favor, selecione um produto.');
+            return false;
+        }
+
+        if (!tipoMovimento) {
+            alert('Por favor, selecione o tipo de movimentação (Entrada ou Saída).');
+            return false;
+        }
+
+        const quantidadeInput = document.getElementById('movement_quantity');
+        const quantidade = quantidadeInput ? parseInt(quantidadeInput.value) : 0;
+
+        if (quantidade <= 0) {
+            alert('Por favor, informe uma quantidade válida.');
+            return false;
+        }
+
+        // VERIFICAR SE O CAMPO HIDDEN FOI PREENCHIDO
+        const movementTypeField = document.getElementById('movement_type');
+        if (!movementTypeField || !movementTypeField.value) {
+            alert('Erro: Tipo de movimentação não definido.');
+            return false;
+        }
+
+        if (tipoMovimento === 'saida' && quantidade > produtoSelecionado.estoque) {
+            alert('Quantidade solicitada maior que estoque disponível!');
+            return false;
+        }
+
+        return true;
+    }
+
+    // Busca ao pressionar Enter
+    document.getElementById('searchInput')?.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            filtrarProdutos();
+        }
+    });
+</script>
+</body>
+</html>

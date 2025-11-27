@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Sistema Estoque</title>
+    <link rel="icon" href="../static/icon_tool.png">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logout {
+            color: red;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .menu-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+            transition: transform 0.2s;
+        }
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .menu-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .menu-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .menu-description {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Sistema de Gerenciamento de Estoque</h1>
+        <div>
+            <span>Olá, <strong>{{ user }}</strong></span> |
+            <a href="/logout" class="logout">Sair</a>
+        </div>
+    </div>
+
+    <div class="menu">
+        <a href="/cadastrar_produto" class="menu-card">
+            <div class="menu-icon">📦</div>
+            <div class="menu-title">Cadastro de Produtos</div>
+            <div class="menu-description">Cadastre novos produtos e gerencie os existentes</div>
+        </a>
+
+        <a href="/gestao_estoque" class="menu-card">
+            <div class="menu-icon">📊</div>
+            <div class="menu-title">Gestão de Estoque</div>
+            <div class="menu-description">Controle as entradas e saídas do estoque</div>
+        </a>
+
+        <a href="/movimentacoes" class="menu-card">
+            <div class="menu-icon">📋</div>
+            <div class="menu-title">Histórico de Movimentações</div>
+            <div class="menu-description">Visualize todo o histórico de entradas e saídas</div>
+        </a>
+    </div>
+</body>
+</html>

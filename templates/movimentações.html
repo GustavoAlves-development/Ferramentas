@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Movimentações - Sistema Estoque</title>
+    <link rel="icon" href="../static/icon_tool.png">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logout {
+            color: red;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        .entrada {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .saida {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .btn-voltar {
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        .search-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 Histórico de Movimentações</h1>
+        <div>
+            <span>Olá, <strong>{{ user }}</strong></span> |
+            <a href="/logout" class="logout">Sair</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="/home" class="btn-voltar">← Voltar para Home</a>
+
+        <div class="search-section">
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por produto ou operador...">
+            <button type="button" class="btn" onclick="filtrarMovimentacoes()">Buscar</button>
+        </div>
+
+        <table id="movementsTable">
+            <thead>
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Produto</th>
+                    <th>Operador</th>
+                    <th>Tipo</th>
+                    <th>Quantidade</th>
+                    <th>Estoque Anterior</th>
+                    <th>Estoque Atual</th>
+                </tr>
+            </thead>
+            <tbody id="movementsBody">
+                {% for mov in movimentacoes %}
+                <tr>
+                    <td>{{ mov[7].strftime('%d/%m/%Y %H:%M') if mov[7] else '-' }}</td>
+                    <td>
+                        {% for produto in produtos %}
+                            {% if produto[0] == mov[1] %}
+                                {{ produto[1] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% for operador in operadores %}
+                            {% if operador[0] == mov[2] %}
+                                {{ operador[1] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td class="{% if mov[3] == 'entrada' %}entrada{% else %}saida{% endif %}">
+                        {{ '📥 Entrada' if mov[3] == 'entrada' else '📤 Saída' }}
+                    </td>
+                    <td>{{ mov[4] }}</td>
+                    <td>{{ mov[5] }}</td>
+                    <td>{{ mov[6] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div id="noResults" class="no-results">
+            Nenhuma movimentação encontrada.
+        </div>
+    </div>
+
+    <script>
+        // Array com os nomes reais para busca
+        let todasMovimentacoes = [
+            {% for mov in movimentacoes %}
+            {
+                data: "{{ mov[7].strftime('%d/%m/%Y %H:%M') if mov[7] else '-' }}",
+                produto: "{% for produto in produtos %}{% if produto[0] == mov[1] %}{{ produto[1] }}{% endif %}{% endfor %}",
+                operador: "{% for operador in operadores %}{% if operador[0] == mov[2] %}{{ operador[1] }}{% endif %}{% endfor %}",
+                tipo: "{{ mov[3] }}",
+                quantidade: {{ mov[4] }},
+                anterior: {{ mov[5] }},
+                atual: {{ mov[6] }}
+            },
+            {% endfor %}
+        ];
+
+        console.log('Movimentações carregadas:', todasMovimentacoes); // Para debug
+
+        function filtrarMovimentacoes() {
+            const termo = document.getElementById('searchInput').value.toLowerCase().trim();
+            const tbody = document.getElementById('movementsBody');
+            const noResults = document.getElementById('noResults');
+
+            console.log('Buscando por:', termo); // Para debug
+
+            tbody.innerHTML = '';
+
+            if (termo === '') {
+                mostrarTodasMovimentacoes();
+                noResults.style.display = 'none';
+                return;
+            }
+
+            const movimentacoesFiltradas = todasMovimentacoes.filter(mov =>
+                mov.produto.toLowerCase().includes(termo) ||
+                mov.operador.toLowerCase().includes(termo)
+            );
+
+            console.log('Resultados encontrados:', movimentacoesFiltradas.length); // Para debug
+
+            if (movimentacoesFiltradas.length > 0) {
+                movimentacoesFiltradas.forEach(mov => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${mov.data}</td>
+                        <td>${mov.produto}</td>
+                        <td>${mov.operador}</td>
+                        <td class="${mov.tipo === 'entrada' ? 'entrada' : 'saida'}">
+                            ${mov.tipo === 'entrada' ? '📥 Entrada' : '📤 Saída'}
+                        </td>
+                        <td>${mov.quantidade}</td>
+                        <td>${mov.anterior}</td>
+                        <td>${mov.atual}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                noResults.style.display = 'none';
+            } else {
+                noResults.style.display = 'block';
+            }
+        }
+
+        function mostrarTodasMovimentacoes() {
+            const tbody = document.getElementById('movementsBody');
+            tbody.innerHTML = '';
+
+            todasMovimentacoes.forEach(mov => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${mov.data}</td>
+                    <td>${mov.produto}</td>
+                    <td>${mov.operador}</td>
+                    <td class="${mov.tipo === 'entrada' ? 'entrada' : 'saida'}">
+                        ${mov.tipo === 'entrada' ? '📥 Entrada' : '📤 Saída'}
+                    </td>
+                    <td>${mov.quantidade}</td>
+                    <td>${mov.anterior}</td>
+                    <td>${mov.atual}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Busca ao pressionar Enter
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                filtrarMovimentacoes();
+            }
+        });
+
+        // Busca em tempo real (opcional)
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            if (e.target.value.length === 0 || e.target.value.length >= 3) {
+                filtrarMovimentacoes();
+            }
+        });
+    </script>
+</body>
+</html>
